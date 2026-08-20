@@ -1,0 +1,44 @@
+# Feature Diversity (FD) pruner configuration
+# Bi-temporal adaptation of Nogueira et al. 2026 (IEEE Access)
+# Reference: https://arxiv.org/abs/2505.01225
+
+name: fd
+class: FDPruner
+requires_model: false
+requires_warmup: false
+
+keep_ratios: [0.10, 0.05, 0.01]
+seed: 42
+
+# Feature extraction settings
+features:
+  encoder: resnet18_imagenet    # frozen ResNet-18, penultimate avg-pool layer
+  input: diff                   # |post - pre| absolute difference image
+  channels: 3                   # first 3 channels of difference image
+  output_dim: 512               # ResNet-18 avg-pool feature dimension
+  batch_size: 64
+  num_workers: 4
+
+# Clustering settings
+clustering:
+  algorithm: MiniBatchKMeans    # memory-efficient for large datasets
+  n_clusters: ceil(keep_ratio * N)  # one representative per cluster
+  n_init: 10
+  batch_size: 1024              # MiniBatchKMeans mini-batch size (not DataLoader)
+
+# FD selection = one sample per cluster (closest to centroid).
+# Clusters in |T2-T1| feature space represent different change TYPES
+# (clearcut, fire, partial disturbance, regrowth) → diversity coverage.
+
+# Bi-temporal adaptation (our contribution vs Nogueira et al.):
+#   Original: clusters scene appearance of T1 or T2 → diversity of scenes
+#   Ours:     clusters change signal in |T2-T1| → diversity of change types
+#   This ensures the coreset covers the full spectrum of change phenomena.
+
+description: >
+  Feature Diversity coreset selection. Clusters |T2-T1| difference features
+  into k groups using MiniBatchKMeans; selects the sample closest to each
+  cluster centroid. Covers all change types in the coreset.
+  Adapted from Nogueira et al. 2026 for bi-temporal CD.
+reference: "Nogueira et al. 2026 (IEEE Access) https://arxiv.org/abs/2505.01225"
+code: "https://github.com/microsoft/data-centric-satellite-segmentation"

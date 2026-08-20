@@ -1,0 +1,38 @@
+# Feature Activation (FA) pruner configuration
+# Bi-temporal adaptation of Nogueira et al. 2026 (IEEE Access)
+# Reference: https://arxiv.org/abs/2505.01225
+
+name: fa
+class: FAPruner
+requires_model: false
+requires_warmup: false
+
+keep_ratios: [0.10, 0.05, 0.01]
+seed: 42
+
+# Feature extraction settings
+features:
+  encoder: resnet18_imagenet    # frozen ResNet-18, penultimate avg-pool layer
+  input: diff                   # |post - pre| absolute difference image
+  channels: 3                   # first 3 channels of difference image
+  output_dim: 512               # ResNet-18 avg-pool feature dimension
+  batch_size: 64
+  num_workers: 4
+
+# FA score = mean absolute activation of the 512-D feature vector.
+# Higher = stronger/more complex change signal → selected first.
+
+# Bi-temporal adaptation (our contribution vs Nogueira et al.):
+#   Original: score on T1 or T2 image alone → measures scene complexity
+#   Ours:     score on |T2 - T1| difference → measures change complexity
+#   Selecting samples with high change-space activation preferentially
+#   retains patches with informative, diverse change signals.
+
+description: >
+  Feature Activation coreset selection. Selects samples with the highest
+  mean absolute activation in the ResNet-18 feature space of the |T2-T1|
+  difference image. Adapted from Nogueira et al. 2026 for bi-temporal CD.
+reference: "Nogueira et al. 2026 (IEEE Access) https://arxiv.org/abs/2505.01225"
+code: >
+  https://github.com/microsoft/data-centric-satellite-segmentation
+  https://github.com/keillernogueira/data-centric-rs-classification

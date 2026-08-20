@@ -1,0 +1,24 @@
+# BIT backbone configuration
+# ResNet-50 backbone + Transformer token interaction module
+# Paper: https://arxiv.org/abs/2103.00208
+
+name: bit
+opencd_config: open-cd/configs/bit/bit_r50_512x512_10k_levircd.py
+weights: null            # train from scratch (ImageNet-pretrained ResNet-50 via mmcv)
+peft_only: false
+
+# Training overrides
+train:
+  max_iters: 10000
+  val_interval: 1000
+  batch_size: 8
+  lr: 0.001
+  optimizer: SGD
+  momentum: 0.9
+  weight_decay: 0.0005
+
+description: >
+  ResNet-50 backbone + Transformer token interaction module.
+  Mid-weight CNN + global attention. Full encoder training. (TGRS 2021)
+paper: https://arxiv.org/abs/2103.00208
+repo:  https://github.com/likyoo/open-cd

@@ -1,0 +1,63 @@
+# coreset-cd requirements
+# Python 3.10+
+# Install sequence:
+#   1. Clone Open-CD and DeepCore (see README setup steps)
+#   2. pip install -r requirements.txt
+#   3. pip install -e open-cd/  (installs opencd as editable package)
+
+# ── Deep learning core ────────────────────────────────────────────────────────
+# Install PyTorch with CUDA 12.1 from:
+#   uv pip install torch==2.1.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# Listed here for documentation; install separately to get the GPU wheel.
+# torch>=2.1.0
+# torchvision>=0.16.0
+# torchaudio>=2.1.0
+
+# ── Open-CD / MMSeg stack ──────────────────────────────────────────────────────
+# IMPORTANT: mmcv must match your PyTorch + CUDA build. Do NOT `pip install mmcv`
+# blindly — use openmim after installing torch:
+#
+#   pip install -U openmim
+#   mim install mmengine
+#   mim install "mmcv>=2.0.0,<2.2.0"
+#   mim install "mmsegmentation>=1.2.0,<1.3.0"
+#
+# Verify: python scripts/check_env.py
+mmengine>=0.10.0
+# mmcv — install via mim (see above), not pinned here
+# mmsegmentation — install via mim (see above)
+# opencd — pip install -e open-cd/
+
+# ── Remote sensing / geospatial ────────────────────────────────────────────────
+rasterio>=1.3.9
+geopandas>=0.14.0
+shapely>=2.0.0
+pyproj>=3.6.0
+fiona>=1.9.0
+
+# ── Scientific computing ───────────────────────────────────────────────────────
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+pandas>=2.2.0
+
+# ── Vision models (for k-Center / FA / FD feature extraction) ─────────────────
+timm>=0.9.12
+einops>=0.7.0
+
+# ── Image I/O ─────────────────────────────────────────────────────────────────
+Pillow>=10.0.0
+imageio>=2.33.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+tqdm>=4.66.0
+pyyaml>=6.0.1
+rich>=13.7.0     # pretty logging in run_experiment.py
+
+# ── Optional: Google Earth Engine (for GLAD-S2 download) ─────────────────────
+# earthengine-api>=0.1.390
+# geemap>=0.30.0
+ftfy
+regex
+peft==0.10.0
+transformers==4.30.0

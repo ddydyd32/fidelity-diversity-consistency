@@ -1,0 +1,33 @@
+# k-Center Greedy pruner configuration
+# Geometry-based, model-agnostic, no warm-up required
+# Reference: Sener & Savarese 2018 (ICLR) https://arxiv.org/abs/1708.00489
+
+name: kcenter
+class: KCenterPruner
+requires_model: false
+requires_warmup: false
+
+keep_ratios: [0.10, 0.05, 0.01]
+seed: 42
+
+# Feature extraction settings
+features:
+  encoder: imagenet_resnet50   # frozen ResNet-50, no FC head
+  input: diff                  # |post - pre| absolute difference image
+  channels: 3                  # first 3 channels of difference image
+  output_dim: 2048             # ResNet-50 penultimate layer dimension
+  batch_size: 64
+  num_workers: 4
+
+# Bi-temporal adaptation:
+#   Scoring on |T2 - T1| difference features (not T1 or T2 alone) means
+#   the k-Center geometry covers different CHANGE TYPES rather than different
+#   scene appearances, which is more relevant for a change-diverse coreset.
+
+description: >
+  Greedy furthest-point sampling in |T2-T1| difference feature space.
+  Uses frozen ImageNet ResNet-50 to extract change features; selects the
+  k samples whose convex hull best covers the full dataset in that space.
+  No training required; run-once before any training phase.
+reference: "Sener & Savarese 2018 (ICLR) https://arxiv.org/abs/1708.00489"
+code: "https://github.com/PatrickZH/DeepCore (methods/kcentergreedy.py)"

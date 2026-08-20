@@ -1,0 +1,28 @@
+# LEVIR-CD dataset configuration
+# Building change detection, bi-temporal VHR (0.5 m/px)
+# Download: https://justchenhao.github.io/LEVIR/
+
+name: levir_cd
+class: LEVIRCDDataset
+
+# Path to the LEVIR-CD root directory (contains train/, val/, test/ subdirs)
+# Override with --data-root at runtime
+data_root: downloads/LEVIR-CD
+
+splits:
+  train: train   # 445 pairs
+  val:   val     # 64 pairs
+  test:  test    # 128 pairs
+
+native_resolution: 256    # native tile size (px); resized to 512 in __getitem__
+canonical_size: 512        # CANONICAL_SIZE used across all datasets
+n_channels: 3              # RGB
+label_type: binary         # 0=no-change, 1=change (derived from 255=change PNG)
+change_pct: ~17            # approximate percent changed pixels (moderate imbalance)
+
+domain: building
+description: >
+  637 bi-temporal image pairs (256×256 px tiles) of building footprint change
+  detection from VHR aerial imagery (0.5 m/px). Standard benchmark with known
+  SOTA; used to validate the pruning pipeline on a non-forest dataset.
+url: https://justchenhao.github.io/LEVIR/

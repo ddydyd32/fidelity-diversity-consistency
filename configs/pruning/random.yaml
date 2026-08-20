@@ -1,0 +1,16 @@
+# Random pruner configuration
+# Mandatory baseline — any useful pruner must beat random at every keep ratio
+
+name: random
+class: RandomPruner
+requires_model: false
+requires_warmup: false
+
+keep_ratios: [0.10, 0.05, 0.01]
+seed: 42
+
+description: >
+  Uniform random subset selection. Assigns i.i.d. Uniform[0,1] scores and
+  keeps the top-k. Equivalent to sampling without replacement.
+reference: "Paul et al. 2021 (NeurIPS) — used as baseline"
+code: https://github.com/PatrickZH/DeepCore

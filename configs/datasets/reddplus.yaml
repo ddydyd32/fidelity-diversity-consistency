@@ -1,0 +1,28 @@
+# REDDPlus dataset configuration
+# Semantic change detection: before/after land-cover label pairs
+# Binary change mask derived on-the-fly: changed = (before_label != after_label)
+
+name: reddplus
+class: REDDPlusDataset
+
+# Root directory containing exports_images_* and exports_labels_* subdirs
+data_root: downloads/exports_reddplus_cloud0.10
+
+# TSV split files (tab-separated: before_img, after_img, before_label, after_label)
+csv:
+  train: downloads/exports_reddplus_cloud0.10/forest_train.csv
+  val:   downloads/exports_reddplus_cloud0.10/forest_val.csv
+  test:  downloads/exports_reddplus_cloud0.10/forest_test.csv
+
+canonical_size: 512
+n_channels: 3              # RGB PNGs
+label_type: semantic       # before_label and after_label are semantic maps
+                           # binary change mask = (before_label != after_label)
+change_pct: dataset-specific  # depends on annotation agreement threshold (0.9)
+
+domain: forest / land-cover
+description: >
+  REDDPlus semantic change detection dataset. Each pair provides before/after
+  land-cover semantic labels; the binary change mask is computed on-the-fly
+  as pixels where label changes between the two dates. Cloud fraction threshold
+  used during download: 0.10 (10% max cloud cover).

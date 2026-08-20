@@ -1,0 +1,23 @@
+# TinyCD backbone configuration
+# Lightweight Siamese EfficientNet-B4 + mix-pooling heads
+# Paper: https://arxiv.org/abs/2207.13159
+
+name: tinycd
+opencd_config: open-cd/configs/tinycd/tinycd_512x512_10k_levircd.py
+weights: null
+peft_only: false
+
+# Training overrides
+train:
+  max_iters: 10000
+  val_interval: 1000
+  batch_size: 16          # lightweight model → larger batch
+  lr: 0.001
+  optimizer: AdamW
+  weight_decay: 0.0001
+
+description: >
+  Siamese EfficientNet-B4 + mix-pooling heads. <1M parameters.
+  Efficiency-first architecture for fast inference. (INNS 2022)
+paper: https://arxiv.org/abs/2207.13159
+repo:  https://github.com/likyoo/open-cd

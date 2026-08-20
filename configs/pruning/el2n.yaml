@@ -1,0 +1,37 @@
+# EL2N pruner configuration
+# Expected L2 Norm — adapted from classification to change detection segmentation
+# Reference: Paul et al. 2021 (NeurIPS) https://arxiv.org/abs/2107.07075
+
+name: el2n
+class: EL2NPruner
+requires_model: true
+requires_warmup: true
+
+keep_ratios: [0.10, 0.05, 0.01]
+seed: 42
+
+# Warm-up phase settings (Phase 1)
+warmup:
+  frac_of_total: 0.10         # 10% of total training steps = 1,000 iters
+  n_checkpoints: 5            # save a snapshot every 200 iters during warm-up
+  snapshot_every: 200         # WARMUP_ITERS // N_CHECKPOINTS
+
+# Scoring settings
+scoring:
+  aggregation: change_weighted  # "mean" | "change_only" | "change_weighted"
+  batch_size: 32
+  num_workers: 4
+
+# Aggregation rationale:
+#   change_weighted: inverse-frequency weighting so changed pixels (rare) contribute
+#   symmetrically with unchanged pixels regardless of imbalance ratio.
+#   This is the segmentation analogue of class-balanced loss weighting.
+
+description: >
+  Expected L2 Norm of prediction error, adapted from classification to
+  segmentation: ||sigmoid(logit_ij) - y_ij||² per pixel, aggregated to
+  sample level with change-weighted inverse-frequency weighting to handle
+  extreme class imbalance in forest disturbance datasets.
+  Averaged over 5 warm-up checkpoints at 10% of total training steps.
+reference: "Paul et al. 2021 (NeurIPS) https://arxiv.org/abs/2107.07075"
+code: "https://github.com/PatrickZH/DeepCore (methods/el2n.py — classification original)"
